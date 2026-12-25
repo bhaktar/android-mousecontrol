@@ -11,8 +11,15 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.7" }
-      - run: gradle testReleaseUnitTest assembleRelease --stacktrace
+      - run: gradle testReleaseUnitTest assembleRelease 2>&1 | tee build.log
+        shell: bash
         working-directory: android
+      - name: Fehler als Meldung anzeigen
+        if: failure()
+        working-directory: android
+        run: |
+          grep -nE '^e: |error:|FAILED|What went wrong|^> |^Caused by|Exception' -A2 build.log | head -c 3500 > errors.txt
+          echo "::error::$(sed 's/%/%25/g' errors.txt | sed ':a;N;$!ba;s/\n/%0A/g')"
       - uses: actions/upload-artifact@v4
         with: { name: WlanTouchpad-Android, path: android/app/build/outputs/apk/release/*.apk }
   windows:
