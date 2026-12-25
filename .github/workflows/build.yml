@@ -18,7 +18,7 @@ jobs:
         if: failure()
         working-directory: android
         run: |
-          grep -nE '^e: |error:|FAILED|What went wrong|^> |^Caused by|Exception' -A2 build.log | head -c 3500 > errors.txt
+          grep -nE '^e: |error:|FAILED|What went wrong|^> [^T]|^Caused by|Exception' -A2 build.log | head -c 3500 > errors.txt
           echo "::error::$(sed 's/%/%25/g' errors.txt | sed ':a;N;$!ba;s/\n/%0A/g')"
       - uses: actions/upload-artifact@v4
         with: { name: WlanTouchpad-Android, path: android/app/build/outputs/apk/release/*.apk }

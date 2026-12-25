@@ -26,7 +26,7 @@ import java.util.Locale
 class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var touchpad: TouchpadView
-    private lateinit var overlay: FrameLayout
+    private lateinit var menuOverlay: FrameLayout
     private lateinit var connection: Connection
     private var connectDialog: AlertDialog? = null
     private var connected = false
@@ -39,8 +39,8 @@ class MainActivity : Activity() {
         connection = Connection(::showState)
         val root = FrameLayout(this)
         root.addView(buildMainScreen(), FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        overlay = buildMenu()
-        root.addView(overlay, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        menuOverlay = buildMenu()
+        root.addView(menuOverlay, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         setContentView(root)
     }
 
@@ -67,7 +67,7 @@ class MainActivity : Activity() {
     override fun onBackPressed() {
         val now = System.currentTimeMillis()
         when {
-            overlay.visibility == View.VISIBLE -> overlay.visibility = View.GONE
+            menuOverlay.visibility == View.VISIBLE -> menuOverlay.visibility = View.GONE
             now - lastBack < 2_000 -> {
                 @Suppress("DEPRECATION")
                 super.onBackPressed()
@@ -97,7 +97,7 @@ class MainActivity : Activity() {
             contentDescription = "Menü"
             setOnClickListener {
                 releaseAll()
-                overlay.visibility = View.VISIBLE
+                menuOverlay.visibility = View.VISIBLE
             }
         }
         val bar = LinearLayout(this).apply {
@@ -271,7 +271,7 @@ class MainActivity : Activity() {
         setTextColor(Color.WHITE)
         setPadding(dp(3), 0, 0, 0)
         setOnClickListener {
-            overlay.visibility = View.GONE
+            menuOverlay.visibility = View.GONE
             action()
         }
     }
